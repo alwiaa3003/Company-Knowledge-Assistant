@@ -47,6 +47,14 @@ python cli.py chat                                     # interactive; type 'exit
 latency, tokens and estimated cost. `CHUNK_SIZE` / `CHUNK_OVERLAP` in `.env` select which
 collection `ask` uses.
 
+## Website
+A one-page site in `web/` asks `answer_question` and shows the answer, the route and the cited sources.
+```powershell
+python -m uvicorn web.app:app --port 8000    # http://127.0.0.1:8000
+```
+Open `/?q=your question` to ask straight from a link. Each visitor can ask 6 questions a minute, and the
+site stops answering after 300 questions a day, to protect the Gemini free tier.
+
 ## Evaluation
 ```powershell
 python eval/run_eval.py               # retrieval experiments -> eval/results_table.md
