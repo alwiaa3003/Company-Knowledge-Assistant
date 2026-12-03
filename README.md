@@ -1,5 +1,7 @@
 # KnowledgeLens: Company Knowledge Assistant (RAG)
 
+**Live demo:** https://company-knowledge-assistant-cdgw.onrender.com
+
 Ask questions about company documents and an employee table, and get answers that **always cite
 their source**: `[file p.N]` for PDFs, `employees.csv (N rows matched)` for the table.
 
