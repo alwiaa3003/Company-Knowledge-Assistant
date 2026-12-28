@@ -50,9 +50,9 @@ latency, tokens and estimated cost. `CHUNK_SIZE` / `CHUNK_OVERLAP` in `.env` sel
 collection `ask` uses.
 
 ## Website
-A one-page site in `web/`, laid out like a newspaper front page: the answer is the headline, and the proof sits
-below it. Document answers quote the supporting line with its neighbours and link to the page. Table answers show the
-matching rows. `web/evidence.py` picks that line and those rows without any extra LLM calls.
+A one-page site in `web/`, laid out like a card index: four coloured tabs for the four sources, and each answer typed on
+a ruled card with its proof below. Document answers highlight the supporting line and link to the page. Table answers
+show the matching rows. `web/evidence.py` picks that line and those rows without any extra LLM calls.
 ```powershell
 python -m uvicorn web.app:app --port 8000    # http://127.0.0.1:8000
 ```
