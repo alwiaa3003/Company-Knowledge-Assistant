@@ -37,6 +37,7 @@ OP_WORDS = {"==": "is", "!=": "is not", ">": "is above", ">=": "is at least", "<
 DATE_OP_WORDS = {">": "is after", ">=": "is on or after", "<": "is before", "<=": "is on or before"}
 
 _CITATION = re.compile(r"\s*\[[^\[\]]*\.(?:pdf|txt|md|csv)[^\[\]]*\]", re.IGNORECASE)
+_MATH = re.compile(r"\$([A-Za-z][^$\n]{0,60})\$(?!\d)")  # "$h = 8$", but not "$76 and $250"
 _HEADING = re.compile(r"^\d+(?:\.\d+)*\.?\s*[A-Z][^.!?]{2,80}$")
 _PREAMBLE = re.compile(r"^(?:based on|according to) the (?:provided |computed |given )?(?:data|result|results|table|"
                        r"context|documents?),\s*", re.IGNORECASE)
@@ -46,8 +47,11 @@ _STOPWORDS = set("a an and are as at be by can do does for from get had has have
 
 
 def clean_answer(answer: str) -> str:
-    """Drop inline citations, bold markers and "Based on the data," openers: the page shows sources separately."""
-    text = _CITATION.sub("", answer).replace("**", "").strip()
+    """Drop inline citations, bold and math markers, and "Based on the data," openers.
+
+    The page shows the sources separately and doesn't render Markdown or LaTeX.
+    """
+    text = _MATH.sub(r"\1", _CITATION.sub("", answer).replace("**", "")).strip()
     text = _PREAMBLE.sub("", text)
     return re.sub(r"[ \t]+([.,;:])", r"\1", text[:1].upper() + text[1:])
 
@@ -93,8 +97,8 @@ def best_line(lines: list[str], answer: str, question: str) -> tuple[int, float]
 
 
 def passages(result: dict[str, Any], question: str) -> list[dict[str, Any]]:
-    """One passage per cited page: {title, page, pages, url, section, before, match, after}."""
-    out = []
+    """One passage per cited page, best match first: {title, page, pages, url, section, before, match, after}."""
+    found = []
     answer = clean_answer(result["answer"])
     for src in result["sources"][:MAX_PASSAGES]:
         best = None
@@ -119,8 +123,8 @@ def passages(result: dict[str, Any], question: str) -> list[dict[str, Any]]:
             item.update(section=heads[-1] if heads else None, match=lines[i],
                         before=[ln for ln in lines[:i] if not _HEADING.match(ln)][-CONTEXT_LINES:],
                         after=[ln for ln in lines[i + 1:] if not _HEADING.match(ln)][:CONTEXT_LINES])
-        out.append(item)
-    return out
+        found.append((best[0] if best else 0.0, item))
+    return [item for _, item in sorted(found, key=lambda pair: -pair[0])]
 
 
 def _label(column: str) -> str:
