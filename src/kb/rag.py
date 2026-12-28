@@ -79,7 +79,8 @@ def answer_question(question: str, k: int = 4) -> dict[str, Any]:
                                     "collection": settings.default_collection, "usage": total,
                                     "sources": gen["sources"]})
     out = {"answer": gen["answer"], "sources": gen["sources"], "route": "docs", "router": method,
-           "retrieved": [{"file": c["file"], "page": c["page"], "score": c["score"]} for c in chunks],
+           "retrieved": [{"file": c["file"], "page": c["page"], "score": c["score"], "text": c["text"]}
+                         for c in chunks],
            "usage": total}
     if gen["unverified_citations"]:
         out["unverified_citations"] = gen["unverified_citations"]
